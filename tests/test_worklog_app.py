@@ -72,15 +72,17 @@ class TestWorklogApp(unittest.TestCase):
         self.assertIn('href="/month/2026-09"', html)
         self.assertIn('href="/month/2026-11"', html)
         self.assertIn('href="https://jira.example.com/browse/DEMO-975"', html)
-        self.assertIn("Credit check status &gt;300", html)
+        self.assertIn('<td class="c-desc">Credit check status &gt;300</td>', html)
         self.assertIn("3:00", html)
         self.assertIn("11:45", html)  # logged in the month
         self.assertIn("152:00", html)  # target: 19 workdays up to 27 Oct
+        self.assertIn("Possible in month <strong>176:00</strong>", html)  # all 22 workdays
         self.assertIn('id="cell-DEMO-975-2026-10-22"', html)
         self.assertIn("4:15 missing", html)  # day total tooltip on 22 Oct
         self.assertIn('<span class="miss">−4:15</span>', html)  # missing time under the day total
         self.assertIn('<span class="fill" style="width: 37.5%">', html)  # 3:00 = 37.5 % of 8 h
         self.assertIn("/static/htmx.min.js", html)
+        self.assertRegex(html, r'href="/static/worklog\.css\?v=\d+"')  # no stale copy after a change
 
     def test_invalid_month_is_404(self) -> None:
         self.assertEqual(self.client.get("/month/2026-13").status_code, 404)
@@ -191,7 +193,7 @@ class TestWorklogApp(unittest.TestCase):
         html = self.client.get("/month/2026-10").text
         self.assertIn("DEMO total", html)
         self.assertIn("GCF total", html)
-        self.assertIn('<th scope="row" class="c-ticket group-label">GCF total</th>', html)
+        self.assertIn('<th scope="row" colspan="2" class="c-key group-label">GCF total</th>', html)
 
     def test_ticket_search(self) -> None:
         html = self.client.get("/tickets/search", params={"q": "pick"}).text

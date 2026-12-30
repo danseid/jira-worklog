@@ -132,6 +132,11 @@ class TestBuildMonth(unittest.TestCase):
         self.assertEqual(month.target, 22 * 8 * H)
         self.assertEqual(month.missing, 22 * 8 * H)
 
+    def test_possible_counts_all_workdays_of_the_month(self) -> None:
+        for today in (date(2026, 9, 1), date(2026, 10, 5), date(2026, 11, 3)):
+            month = build_month(self.logs, 2026, 10, today=today)
+            self.assertEqual(month.possible, 22 * 8 * H)
+
     def test_future_month_has_no_target(self) -> None:
         month = build_month([], 2026, 12, today=date(2026, 10, 27))
         self.assertEqual(month.target, 0)

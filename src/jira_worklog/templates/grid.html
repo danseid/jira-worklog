@@ -7,10 +7,11 @@
 {{ h }}<span class="{{ 'mm0' if mm == '00' else 'mm' }}">:{{ mm }}</span>
 {%- endmacro -%}
 <div id="grid-area" class="grid-scroll">
-<table class="grid" aria-label="Logged work per ticket and day" hx-target="#log-dialog">
+<table class="grid" style="--days: {{ m.days|length }}" aria-label="Logged work per ticket and day" hx-target="#log-dialog">
   <thead>
     <tr>
-      <th scope="col" class="c-ticket">Ticket</th>
+      <th scope="col" class="c-key">Ticket</th>
+      <th scope="col" class="c-desc">Description</th>
       <th scope="col" class="c-sum">Σ</th>
       {%- for d in m.days %}
       <th scope="col" class="day {{ col_class(d) }}{{ ' future' if d > today }}"><span class="dn">{{ day_short[d.weekday()] }}</span><span class="dd">{{ "%02d"|format(d.day) }}</span></th>
@@ -20,10 +21,8 @@
   <tbody>
     {%- for r in m.rows %}
     <tr data-filter="{{ (r.key ~ ' ' ~ r.summary)|lower }}">
-      <th scope="row" class="c-ticket" title="{{ r.summary }}">
-        <a href="{{ issue_url(r.key) }}" target="_blank" rel="noopener">{{ r.key }}</a>
-        <span class="summary">{{ r.summary }}</span>
-      </th>
+      <th scope="row" class="c-key"><a href="{{ issue_url(r.key) }}" target="_blank" rel="noopener">{{ r.key }}</a></th>
+      <td class="c-desc">{{ r.summary }}</td>
       <td class="c-sum">{{ r.total|hmm }}</td>
       {%- for d in m.days %}
       {%- set s = r.seconds_on(d) %}
@@ -38,12 +37,12 @@
     </tr>
     {%- endfor %}
     {%- if not m.rows %}
-    <tr><td colspan="2" class="c-ticket empty">No work logged in this month.</td><td colspan="{{ m.days|length }}"></td></tr>
+    <tr><td colspan="3" class="c-key empty">No work logged in this month.</td><td colspan="{{ m.days|length }}"></td></tr>
     {%- endif %}
   </tbody>
   <tfoot>
     <tr>
-      <th scope="row" class="c-ticket total-label">Day total</th>
+      <th scope="row" colspan="2" class="c-key total-label">Day total</th>
       <td class="c-sum">{{ m.logged|hmm }}</td>
       {%- for d in m.days %}
       {%- set miss = m.missing_on(d) %}
@@ -56,7 +55,7 @@
     </tr>
       {%- for g in m.group_totals %}
     <tr class="group-row">
-      <th scope="row" class="c-ticket group-label">{{ g.group }} total</th>
+      <th scope="row" colspan="2" class="c-key group-label">{{ g.group }} total</th>
       <td class="c-sum">{{ g.seconds|hmm }}</td>
       <td colspan="{{ m.days|length }}"></td>
     </tr>

@@ -81,6 +81,11 @@ class Month:
         return WORKDAY_SECONDS * sum(1 for d in self.days if self.counts(d))
 
     @property
+    def possible(self) -> int:
+        """Hours of all workdays in the month, future days included."""
+        return WORKDAY_SECONDS * sum(1 for d in self.days if is_workday(d))
+
+    @property
     def missing(self) -> int:
         return sum(self.missing_on(d) for d in self.days)
 

@@ -73,12 +73,18 @@ def cell_id(key: str, day: date) -> str:
     return f"cell-{key}-{day.isoformat()}"
 
 
+def static_url(name: str) -> str:
+    """URL that changes with the file, so that the browser never uses an old copy."""
+    return f"/static/{name}?v={(HERE / 'static' / name).stat().st_mtime_ns}"
+
+
 def create_app(jira: Any, today: Callable[[], date] = berlin_today) -> FastAPI:
     """jira is a JiraWorklogs or a fake with the same methods."""
     app = FastAPI(title="Worklog dashboard", docs_url=None, redoc_url=None, openapi_url=None)
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
     templates = Jinja2Templates(directory=HERE / "templates")
     templates.env.filters["hmm"] = format_hmm
+    templates.env.globals["static_url"] = static_url
     templates.env.globals.update(
         bar_percent=bar_percent, is_workday=is_workday, cell_id=cell_id, day_short=DAY_SHORT
     )
